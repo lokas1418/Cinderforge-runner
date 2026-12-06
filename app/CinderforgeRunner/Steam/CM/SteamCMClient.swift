@@ -26,16 +26,15 @@ actor SteamCMClient {
         }
         steamID = tokens.steamID
         try await connection.send(SteamMessageCodec.clientHello())
-        let result: SteamEResult = try await sendAndWait {
-            self.logonWait = $0
-            try await self.connection.send(
-                SteamMessageCodec.clientLogon(
-                    refreshToken: tokens.refreshToken,
-                    steamID: tokens.steamID,
-                    accountName: tokens.accountName,
-                    cellID: self.cellID
-                )
+        let result: SteamEResult = try await sendAndWait(
+            payload: SteamMessageCodec.clientLogon(
+                refreshToken: tokens.refreshToken,
+                steamID: tokens.steamID,
+                accountName: tokens.accountName,
+                cellID: cellID
             )
+        ) { continuation in
+            self.logonWait = continuation
         }
         guard result.isSuccess else {
             throw SteamProtocolError.logonFailed(result)
@@ -54,11 +53,10 @@ actor SteamCMClient {
     }
 
     func appInfo(appIDs: [UInt32]) async throws -> [AppInfoRecord] {
-        let buffers: [PICSAppBuffer] = try await sendAndWait { resume in
-            self.picsWait = resume
-            try await self.connection.send(
-                SteamMessageCodec.picsProductInfo(appIDs: appIDs, accessTokens: [:])
-            )
+        let buffers: [PICSAppBuffer] = try await sendAndWait(
+            payload: SteamMessageCodec.picsProductInfo(appIDs: appIDs, accessTokens: [:])
+        ) { continuation in
+            self.picsWait = continuation
         }
         return buffers.map { buffer in
             var record = BinaryVDF.parseAppInfo(buffer.buffer, appID: buffer.appID)
@@ -83,9 +81,8 @@ actor SteamCMClient {
             header: header,
             body: writer.data
         )
-        let incoming: SteamMessageCodec.Incoming = try await sendAndWait { resume in
-            self.jobs[job] = resume
-            try await self.connection.send(payload)
+        let incoming: SteamMessageCodec.Incoming = try await sendAndWait(payload: payload) { continuation in
+            self.jobs[job] = continuation
         }
         let parsed = SteamMessageCodec.parseDepotKey(incoming.body)
         guard parsed.result.isSuccess, parsed.key.count == 32 else {
@@ -108,15 +105,15 @@ actor SteamCMClient {
             sessionID: sessionID,
             jobID: job
         )
-        let incoming: SteamMessageCodec.Incoming = try await sendAndWait { resume in
-            self.jobs[job] = resume
-            try await self.connection.send(encoded)
+        let incoming: SteamMessageCodec.Incoming = try await sendAndWait(payload: encoded) { continuation in
+            self.jobs[job] = continuation
         }
         return SteamMessageCodec.parseManifestRequestCode(incoming.body)
     }
 
     func disconnect() async {
         heartbeatTask?.cancel()
+        failAll(SteamProtocolError.disconnected)
         await connection.disconnect()
     }
 
@@ -173,22 +170,52 @@ actor SteamCMClient {
         }
     }
 
-    private func finish<T>(_ slot: inout CheckedContinuation<T, Error>?, _ value: T) {
-        slot?.resume(returning: value)
+    private func finish<T: Sendable>(_ slot: inout CheckedContinuation<T, Error>?, _ value: T) {
+        guard let wait = slot else {
+            return
+        }
         slot = nil
+        wait.resume(returning: value)
     }
 
+    /// Arm the continuation on this actor, then send. Creating the wait
+    /// Task here (actor-isolated) avoids a sending-closure data race.
     private func sendAndWait<T: Sendable>(
-        _ work: @escaping (CheckedContinuation<T, Error>) async throws -> Void
+        payload: Data,
+        arm: @escaping (CheckedContinuation<T, Error>) -> Void
     ) async throws -> T {
-        try await withCheckedThrowingContinuation { cont in
-            Task {
-                do {
-                    try await work(cont)
-                } catch {
-                    cont.resume(throwing: error)
-                }
+        let pending = Task<T, Error> {
+            try await withCheckedThrowingContinuation { (cont: CheckedContinuation<T, Error>) in
+                arm(cont)
             }
+        }
+        do {
+            try await connection.send(payload)
+            return try await pending.value
+        } catch {
+            failAll(error)
+            pending.cancel()
+            throw error
+        }
+    }
+
+    private func failAll(_ error: Error) {
+        if let wait = logonWait {
+            logonWait = nil
+            wait.resume(throwing: error)
+        }
+        if let wait = licenseWait {
+            licenseWait = nil
+            wait.resume(throwing: error)
+        }
+        if let wait = picsWait {
+            picsWait = nil
+            wait.resume(throwing: error)
+        }
+        let pendingJobs = jobs
+        jobs.removeAll()
+        for (_, wait) in pendingJobs {
+            wait.resume(throwing: error)
         }
     }
 
