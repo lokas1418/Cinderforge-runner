@@ -119,7 +119,7 @@ enum SevenZipExtractor {
                 throw ArchiveError.sevenZipUnsupported
             }
             return try CompressionUtil.inflateLZMA(
-                properties: Data(folder.properties.prefix(5)),
+                Data(folder.properties.prefix(5)),
                 compressed: packed,
                 uncompressedSize: Int(folder.unpackSize)
             )
@@ -136,7 +136,7 @@ enum SevenZipExtractor {
         // Try wrapping as xz; if that fails, the caller should re-zip.
         do {
             return try CompressionUtil.inflateLZMA(
-                properties: Data([0x5D, 0x00, 0x00, 0x01, 0x00]),
+                Data([0x5D, 0x00, 0x00, 0x01, 0x00]),
                 compressed: packed,
                 uncompressedSize: unpackSize
             )
