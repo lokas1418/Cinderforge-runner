@@ -38,7 +38,7 @@ final class PerformanceRecorder {
             fps: fps,
             frameTimeMs: dt * 1000,
             availableMemoryBytes: cf_available_memory(),
-            thermal: thermalLabel(ProcessInfo.processInfo.thermalState)
+            thermal: Self.thermalLabel(ProcessInfo.processInfo.thermalState)
         )
         samples.append(sample)
         if samples.count > maxSamples {
@@ -51,7 +51,7 @@ final class PerformanceRecorder {
         try data.write(to: url, options: .atomic)
     }
 
-    static func thermalLabel(_ state: ProcessInfo.ThermalState) -> String {
+    nonisolated static func thermalLabel(_ state: ProcessInfo.ThermalState) -> String {
         switch state {
         case .nominal:
             return "nominal"

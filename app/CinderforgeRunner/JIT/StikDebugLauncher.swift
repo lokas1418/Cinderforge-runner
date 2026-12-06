@@ -22,6 +22,7 @@ enum StikDebugLauncher {
         return try? Data(contentsOf: url)
     }
 
+    @MainActor
     static var isAvailable: Bool {
         guard let url = URL(string: "\(canonicalScheme)://enable-jit") else {
             return false
@@ -41,6 +42,7 @@ enum StikDebugLauncher {
         return components.url
     }
 
+    @MainActor
     static func enableJIT() async throws {
         guard let bundleID = Bundle.main.bundleIdentifier,
               let script = scriptData,

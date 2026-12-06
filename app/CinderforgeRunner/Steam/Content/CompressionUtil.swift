@@ -13,7 +13,9 @@ enum CompressionUtil {
     }
 
     static func inflateZstd(_ data: Data) throws -> Data {
-        try decode(data, algorithm: COMPRESSION_ZSTD, fallbackRawDeflate: false)
+        // 0x405 is COMPRESSION_ZSTD. The C macro is not always re-exported
+        // into Swift's Compression overlay on iPhoneOS 27.
+        try decode(data, algorithm: compression_algorithm(rawValue: 0x405), fallbackRawDeflate: false)
     }
 
     static func inflateLZMA(_ properties: Data, compressed: Data, uncompressedSize: Int) throws -> Data {

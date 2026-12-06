@@ -136,7 +136,7 @@ enum GuestArch: String, Codable, Equatable, Sendable, CaseIterable {
     }
 }
 
-enum DetectedWinAPI: String, Equatable, Sendable, CaseIterable {
+enum DetectedWinAPI: String, Codable, Equatable, Sendable, CaseIterable {
     case d3d9
     case d3d10
     case d3d11

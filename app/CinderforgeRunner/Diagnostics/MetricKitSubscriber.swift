@@ -2,7 +2,7 @@ import Foundation
 import MetricKit
 
 /// Receives MetricKit crash / hang payloads and writes them next to session logs.
-final class MetricKitSubscriber: NSObject, MXMetricManagerSubscriber {
+final class MetricKitSubscriber: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
     static let shared = MetricKitSubscriber()
 
     func start() {
