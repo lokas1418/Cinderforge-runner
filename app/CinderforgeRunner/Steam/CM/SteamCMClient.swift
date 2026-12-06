@@ -1,6 +1,7 @@
 import Foundation
 
-actor SteamCMClient {
+@MainActor
+final class SteamCMClient {
     private let connection = SteamCMConnection()
     private let http = SteamHTTP.session()
     private var steamID: UInt64 = 0
@@ -178,24 +179,19 @@ actor SteamCMClient {
         wait.resume(returning: value)
     }
 
-    /// Arm the continuation on this actor, then send. Creating the wait
-    /// Task here (actor-isolated) avoids a sending-closure data race.
     private func sendAndWait<T: Sendable>(
         payload: Data,
-        arm: @escaping (CheckedContinuation<T, Error>) -> Void
+        arm: (CheckedContinuation<T, Error>) -> Void
     ) async throws -> T {
-        let pending = Task<T, Error> {
-            try await withCheckedThrowingContinuation { (cont: CheckedContinuation<T, Error>) in
-                arm(cont)
+        Task { @MainActor in
+            do {
+                try await self.connection.send(payload)
+            } catch {
+                self.failAll(error)
             }
         }
-        do {
-            try await connection.send(payload)
-            return try await pending.value
-        } catch {
-            failAll(error)
-            pending.cancel()
-            throw error
+        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<T, Error>) in
+            arm(cont)
         }
     }
 
