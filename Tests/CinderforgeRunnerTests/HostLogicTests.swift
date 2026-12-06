@@ -99,4 +99,51 @@ final class HostLogicTests: XCTestCase {
         XCTAssertEqual(env["WINEDEBUG"], SessionLog.wineDefault)
         XCTAssertFalse(RuntimeEnvironment.containsSecrets(env))
     }
+
+    func testDLLOverrideMergePutsLoaderLast() {
+        let extras = [
+            WineDLLOverride(dll: "dinput8", order: "native,builtin", enabled: true),
+        ]
+        let merged = WineDLLOverride.merged(backend: .dxmtMetal, extras: extras)
+        XCTAssertTrue(merged.contains("d3d11"))
+        XCTAssertTrue(merged.contains("dinput8=n,b"))
+        let graphicsIndex = merged.range(of: "d3d11")?.lowerBound
+        let loaderIndex = merged.range(of: "dinput8")?.lowerBound
+        XCTAssertNotNil(graphicsIndex)
+        XCTAssertNotNil(loaderIndex)
+    }
+
+    func testXInputABit() {
+        XCTAssertEqual(WineGamepadBridge.xinputA, 0x1000)
+        XCTAssertEqual(WineGamepadBridge.xinputB, 0x2000)
+    }
+
+    func testZipExtractBacksUpRelativePaths() throws {
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("cf-zip-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        var zip = Data()
+        let name = "dinput8.dll"
+        let payload = Data("mod".utf8)
+        zip.append(contentsOf: [0x50, 0x4B, 0x03, 0x04])
+        zip.append(contentsOf: [UInt8](repeating: 0, count: 4))
+        zip.append(contentsOf: [0x00, 0x00])
+        zip.append(contentsOf: [UInt8](repeating: 0, count: 8))
+        var size = UInt32(payload.count).littleEndian
+        zip.append(contentsOf: withUnsafeBytes(of: &size) { Array($0) })
+        zip.append(contentsOf: withUnsafeBytes(of: &size) { Array($0) })
+        var nameLen = UInt16(name.utf8.count).littleEndian
+        zip.append(contentsOf: withUnsafeBytes(of: &nameLen) { Array($0) })
+        zip.append(contentsOf: [0x00, 0x00])
+        zip.append(contentsOf: name.utf8)
+        zip.append(payload)
+        let files = try ArchiveImporter.extractZip(zip, to: temp)
+        XCTAssertEqual(files, ["dinput8.dll"])
+        XCTAssertEqual(try Data(contentsOf: temp.appendingPathComponent("dinput8.dll")), payload)
+    }
+
+    func testModClassifyDinput() {
+        XCTAssertEqual(ModStore.classify(files: ["dinput8.dll"]), .dinput)
+        XCTAssertEqual(ModStore.classify(files: ["BepInEx/core/BepInEx.dll"]), .bepinex)
+    }
 }

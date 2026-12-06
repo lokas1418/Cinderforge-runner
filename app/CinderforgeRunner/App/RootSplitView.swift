@@ -38,8 +38,26 @@ struct RootSplitView: View {
         .navigationSplitViewStyle(.balanced)
         .tint(ForgeTheme.ember)
         .background(ForgeTheme.background)
+        .safeAreaInset(edge: .bottom) {
+            ControllerChromeBar(engine: session.controller)
+        }
         .onChange(of: session.scenePhase) { _, phase in
             session.handleScene(phase)
+        }
+        .onChange(of: session.controller.selectPressed) { _, _ in
+            session.controller.consumeButtons(session: session)
+        }
+        .onChange(of: session.controller.backPressed) { _, _ in
+            session.controller.consumeButtons(session: session)
+        }
+        .onChange(of: session.controller.shoulderDelta) { _, _ in
+            session.controller.consumeButtons(session: session)
+        }
+        .onChange(of: session.controller.dpadX) { _, _ in
+            session.controller.consumeDpad(session: session)
+        }
+        .onChange(of: session.controller.dpadY) { _, _ in
+            session.controller.consumeDpad(session: session)
         }
     }
 }

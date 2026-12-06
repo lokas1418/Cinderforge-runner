@@ -95,6 +95,12 @@ struct GameDetailView: View {
                 }
                 .buttonStyle(ForgeSecondaryButtonStyle())
             }
+            NavigationLink {
+                GameModsView(appID: game.appID, gameName: game.name)
+            } label: {
+                Label("Mods", systemImage: "puzzlepiece.extension")
+            }
+            .buttonStyle(ForgeSecondaryButtonStyle())
         }
     }
 
@@ -283,7 +289,9 @@ struct GameDetailView: View {
                     exe: exe,
                     appID: game.appID,
                     profile: graphics,
-                    settings: GameLaunchSettings(profile: graphics)
+                    settings: GameLaunchSettings(profile: graphics),
+                    padKind: session.controller.kind,
+                    touchpadMouse: session.controller.touchpadMouse
                 ),
                 status: session.jit.status,
                 metal: session.metal,

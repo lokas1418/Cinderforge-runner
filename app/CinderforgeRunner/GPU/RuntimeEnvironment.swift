@@ -6,7 +6,9 @@ enum RuntimeEnvironment {
     static func variables(
         profile: GraphicsProfile,
         metal: MetalCapabilities,
-        sessionID: String
+        sessionID: String,
+        dllOverrides: [WineDLLOverride] = [],
+        pad: [String: String] = [:]
     ) -> [String: String] {
         let logs = SessionLog.sessionDirectory(id: sessionID)
         var env: [String: String] = [
@@ -21,7 +23,7 @@ enum RuntimeEnvironment {
             "MVK_CONFIG_RESUME_LOST_DEVICE": "0",
             "DXVK_HUD": "0",
             "DXVK_ASYNC": "0",
-            "WINEDLLOVERRIDES": dllOverrides(for: profile.backend),
+            "WINEDLLOVERRIDES": WineDLLOverride.merged(backend: profile.backend, extras: dllOverrides),
             "CINDERFORGE_BACKEND": profile.backend.rawValue,
             "CINDERFORGE_SCALE": String(profile.resolutionScale),
             "CINDERFORGE_FPS": String(profile.fpsCap),
@@ -63,6 +65,9 @@ enum RuntimeEnvironment {
             env["CINDERFORGE_WOW64_HIGH_WINDOW"] = "1"
         }
         env["CINDERFORGE_GUEST_ARCH"] = profile.guestArch.rawValue
+        for (key, value) in pad {
+            env[key] = value
+        }
         return env
     }
 

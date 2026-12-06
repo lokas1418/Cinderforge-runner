@@ -12,6 +12,7 @@ struct SettingsView: View {
                         .background(ForgeTheme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                     storageCard
+                    controllerCard
                     legalCard
                 }
                 .padding(28)
@@ -45,6 +46,31 @@ struct SettingsView: View {
         .padding(22)
         .background(ForgeTheme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .foregroundStyle(ForgeTheme.cream)
+    }
+
+    private var controllerCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("CONTROLLER")
+                .font(.caption.weight(.bold))
+                .tracking(1.4)
+                .foregroundStyle(ForgeTheme.muted)
+            LabeledContent("Pad", value: session.controller.connectedName ?? "None")
+            Toggle("Rumble (Wine XInput)", isOn: Binding(
+                get: { session.controller.rumbleEnabled },
+                set: { session.controller.rumbleEnabled = $0 }
+            ))
+            Toggle("DualSense touchpad as mouse", isOn: Binding(
+                get: { session.controller.touchpadMouse },
+                set: { session.controller.touchpadMouse = $0 }
+            ))
+            Text("Launcher: \(session.controller.kind.selectGlyph) select · \(session.controller.kind.backGlyph) back · shoulders change sections. In-game the same pad is mapped to XInput and DInput for Wine.")
+                .font(.footnote)
+                .foregroundStyle(ForgeTheme.muted)
+        }
+        .padding(22)
+        .background(ForgeTheme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .foregroundStyle(ForgeTheme.cream)
+        .tint(ForgeTheme.ember)
     }
 
     private var legalCard: some View {

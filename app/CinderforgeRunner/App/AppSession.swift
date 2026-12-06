@@ -22,6 +22,7 @@ final class AppSession {
     var lastPlayedAppID: UInt32?
     var lastBackend: String?
     var scenePhase: ScenePhase = .active
+    var controller = ControllerFocusEngine()
     private var marker: LastSessionMarker
 
     init(
@@ -63,6 +64,7 @@ final class AppSession {
 
     func bootstrap() async {
         MetricKitSubscriber.shared.start()
+        controller.start()
         jit.refreshFlags()
         metal = MetalCapabilities.probe()
         syncTokens()

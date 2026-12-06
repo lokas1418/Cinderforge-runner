@@ -216,6 +216,37 @@ class PriorArtTests(unittest.TestCase):
         self.assertIn("applyCrashAutotune", src)
 
 
+class ModsAndControllerTests(unittest.TestCase):
+    def test_mods_backup_and_dll_overrides(self) -> None:
+        store = read("app/CinderforgeRunner/Mods/ModStore.swift")
+        self.assertIn("backup", store.lower())
+        self.assertIn("loadOrder", store)
+        self.assertIn("untested on iOS", store)
+        overrides = read("app/CinderforgeRunner/Mods/WineDLLOverride.swift")
+        self.assertIn("dinput8", overrides)
+        self.assertIn("winhttp", overrides)
+        self.assertIn("native,builtin", overrides)
+        importer = read("app/CinderforgeRunner/Mods/ArchiveImporter.swift")
+        self.assertIn(".zip", importer.lower() + "zip")
+        self.assertIn("isSevenZip", importer)
+        self.assertIn("SevenZipExtractor", read("app/CinderforgeRunner/Mods/SevenZipExtractor.swift"))
+
+    def test_controller_focus_and_xinput(self) -> None:
+        engine = read("app/CinderforgeRunner/Controller/ControllerFocusEngine.swift")
+        self.assertIn("GCController", engine)
+        self.assertIn("buttonA", engine)
+        self.assertIn("buttonB", engine)
+        self.assertIn("leftShoulder", engine)
+        bridge = read("app/CinderforgeRunner/Controller/WineGamepadBridge.swift")
+        self.assertIn("0x1000", bridge)
+        self.assertIn("XInput", bridge)
+        self.assertIn("touchpad", bridge.lower())
+        self.assertIn("haptic", bridge.lower())
+        glyphs = read("app/CinderforgeRunner/Controller/ControllerGlyphs.swift")
+        self.assertIn("dualSense", glyphs)
+        self.assertIn("xbox", glyphs)
+
+
 class WorkflowTests(unittest.TestCase):
     def test_gha_is_unsigned_hosted_macos(self) -> None:
         src = read(".github/workflows/unsigned-ipa.yml")
@@ -223,7 +254,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("workflow_dispatch", src)
         self.assertIn("CODE_SIGNING_ALLOWED=NO", src)
         self.assertIn("upload-artifact", src)
-        self.assertIn("v0.1.0-unsigned", src)
+        self.assertIn("v0.2.0-unsigned", src)
         self.assertIn("CODE_SIGNING_ALLOWED=NO", read("scripts/make-unsigned-ipa.sh"))
         self.assertIn("Payload", read("scripts/make-unsigned-ipa.sh"))
 

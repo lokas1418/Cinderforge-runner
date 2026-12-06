@@ -21,5 +21,7 @@ for example `launcher.html#gpu`.
 | `launcher.html#import` | Import |
 | `launcher.html#gpu` | Graphics stack, Metal checks, preflight |
 | `launcher.html#settings` | Settings |
+| `launcher.html#mods` | Per-game Mods manager + DLL overrides |
+| `launcher.html#controller` | DualSense focus ring + chrome bar |
 
 Raster captures, when present, live in `screenshots/`.

@@ -16,7 +16,7 @@ if [[ -z "$CHROME" ]]; then
   echo "No Chrome/Chromium on PATH" >&2
   exit 1
 fi
-SCREENS=(library detail downloads signin guard qr account diagnostics sessions import gpu settings)
+SCREENS=(library detail downloads signin guard qr account diagnostics sessions import gpu settings mods controller)
 FILE_URL="file://${HTML}"
 for screen in "${SCREENS[@]}"; do
   dest="$OUT/${screen}.png"

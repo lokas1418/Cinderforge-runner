@@ -24,6 +24,8 @@ downloader. Wine/FEX/DXMT are still stubs. Play is gated on JIT.
 | `GPU_STACK.md` | D3D/Vulkan/Metal translation for Apple Silicon iPadOS |
 | `docs/PRIOR_ART.md` | Madeira, Playport, BCD, Tolkara, Wine wrappers — lessons baked in |
 | `docs/DEBUG_CAPTURE.md` | Session logs, MetricKit, last-session marker, debug zip |
+| `docs/MODS.md` | Per-game zip/7z mods, backups, Wine DLL overrides |
+| `docs/CONTROLLERS.md` | DualSense/Xbox launcher focus and Wine XInput/DInput |
 | `docs/GRAPHICS_EXPLAINED_AR.md` | Plain Arabic: can games draw, performance, hardest parts |
 | `docs/TEST_GUIDE_AR.md` | Arabic device steps through JIT executed OK: 42 |
 | `READINESS.md` | DONE vs OWNER MUST DO MANUALLY |

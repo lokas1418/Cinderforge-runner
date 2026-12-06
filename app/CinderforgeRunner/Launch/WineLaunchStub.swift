@@ -13,6 +13,8 @@ struct WineLaunchRequest: Equatable, Sendable {
     var appID: UInt32
     var profile: GraphicsProfile
     var settings: GameLaunchSettings
+    var padKind: PadKind
+    var touchpadMouse: Bool
 }
 
 /// Hands the owned Windows exe to the (not yet linked) Wine/FEX runtime.
@@ -49,10 +51,16 @@ enum WineLaunchStub {
         if let blocker = GraphicsPreflight.blocking(items).first {
             throw WineLaunchError.preflightFailed(blocker.detail)
         }
+        let mods = ModStore.load(appID: request.appID)
         let env = RuntimeEnvironment.variables(
             profile: request.profile,
             metal: metal,
-            sessionID: sessionID
+            sessionID: sessionID,
+            dllOverrides: mods.dllOverrides,
+            pad: WineGamepadBridge.launchEnvironment(
+                kind: request.padKind,
+                touchpadMouse: request.touchpadMouse
+            )
         )
         LastLaunchStore.record(request, env: env)
         // FEX + Wine ARM64EC + DXMT are not linked in this tree. The call

@@ -22,9 +22,10 @@ struct SidebarView: View {
             .padding(.top, 28)
             .padding(.bottom, 24)
 
-            ForEach(SidebarRoute.allCases) { route in
+            ForEach(Array(SidebarRoute.allCases.enumerated()), id: \.element) { index, route in
                 Button {
                     session.route = route
+                    session.controller.sidebarIndex = index
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: route.systemImage)
@@ -46,6 +47,7 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 12)
+                .controllerFocusRing(session.controller.isSidebarFocused(index))
             }
 
             Spacer()

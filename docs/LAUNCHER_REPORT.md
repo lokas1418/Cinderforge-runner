@@ -68,4 +68,9 @@ Full table: [`docs/PRIOR_ART.md`](PRIOR_ART.md). Claims from Playport / BCD / To
 
 HTML: `docs/previews/launcher.html`. Raster captures (not Simulator) live in `docs/previews/screenshots/`:
 
-library, detail, downloads, signin, guard, qr, account, diagnostics, sessions, import, gpu, settings.
+library, detail, downloads, signin, guard, qr, account, diagnostics, sessions, import, gpu, settings, mods, controller.
+
+v0.2 adds the Mods manager (zip/7z, backups, load order, Wine DLL overrides,
+iOS injection note) and DualSense/Xbox Big Picture focus plus Wine
+XInput/DInput mapping. First unsigned IPA is `v0.1.0-unsigned`; this
+revision is `v0.2.0-unsigned`.

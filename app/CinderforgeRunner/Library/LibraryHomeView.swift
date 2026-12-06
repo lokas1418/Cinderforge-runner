@@ -115,7 +115,7 @@ struct LibraryHomeView: View {
                 .foregroundStyle(ForgeTheme.muted)
             } else {
                 LazyVGrid(columns: columns, spacing: 18) {
-                    ForEach(session.games) { game in
+                    ForEach(Array(session.games.enumerated()), id: \.element.id) { index, game in
                         NavigationLink(value: game) {
                             VStack(alignment: .leading, spacing: 8) {
                                 ZStack(alignment: .topTrailing) {
@@ -131,6 +131,7 @@ struct LibraryHomeView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .controllerFocusRing(session.controller.isContentFocused(index))
                     }
                 }
             }

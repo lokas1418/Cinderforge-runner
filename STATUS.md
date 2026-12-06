@@ -20,13 +20,16 @@ Date: 2026-12-06. Research tree. **No Xcode in the authoring environment**, **no
 - JIT module + StikDebug URL still present.
 - Host Python tests and XCTest stubs.
 - CI workflow for an unsigned IPA on a GitHub-hosted macOS runner (`xcode-27`, iOS 27 SDK).
+- v0.2 per-game Mods manager (zip/7z import, backups, load order, DLL
+  overrides) and GameController Big Picture focus + Wine XInput/DInput map.
 
 ## Stubbed
 
 - Wine, FEX, DXMT, madeira-d3d12 (listed in `scripts/fetch-deps.sh`, not cloned).
   Play records the exe and reports the runtime is not linked.
 - Live Steam round-trip (no device / no account used here).
-- DualSense in a running game.
+- DualSense/Xbox in a running Wine process (snapshot + rumble/touchpad are
+  wired; winebus is not linked).
 - Background CDN session across process death (journal still resumes).
 - Paid-account memory entitlements.
 - Raw LZMA for some older VZip chunks.
