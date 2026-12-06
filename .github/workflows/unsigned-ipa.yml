@@ -1,0 +1,69 @@
+name: Unsigned IPA
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    name: Build unsigned iPadOS IPA
+    # GitHub-hosted macOS image with Xcode 27 / iOS 27 SDK.
+    # macos-15 and macos-26 do not ship iphoneos27.0.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 27
+        run: |
+          ls /Applications | grep -i xcode || true
+          if [ -d /Applications/Xcode_27.1.app ]; then
+            sudo xcode-select -s /Applications/Xcode_27.1.app
+          elif [ -d /Applications/Xcode_27.2.app ]; then
+            sudo xcode-select -s /Applications/Xcode_27.2.app
+          elif [ -d /Applications/Xcode_27.app ]; then
+            sudo xcode-select -s /Applications/Xcode_27.app
+          fi
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build unsigned (no codesign)
+        env:
+          CODE_SIGNING_ALLOWED: "NO"
+        run: |
+          chmod +x scripts/make-unsigned-ipa.sh
+          CODE_SIGNING_ALLOWED=NO ./scripts/make-unsigned-ipa.sh "${{ github.workspace }}/dist"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinderforge-unsigned
+          path: dist/Cinderforge-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Attach IPA to GitHub Release
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-unsigned
+          name: v0.1.0-unsigned
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: dist/Cinderforge-unsigned.ipa
+          body: |
+            Unsigned iPadOS IPA. Not signed, not provisioned.
+            SideStore or SideInstaller must sign it on the iPad.
+            Do not expect Apple to sign it.
